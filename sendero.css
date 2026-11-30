@@ -1,0 +1,882 @@
+@scope (#rhythm) {
+/* =========================================================
+   Sendero de las melodías: biblioteca, escenario y resultado.
+   Usa las variables de color de Ocarina of Things.
+   ========================================================= */
+
+.eyebrow,.hud-label,.stage-caption {
+  color:#c7bb91;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.16em;
+}
+:scope {
+  padding-bottom:3rem;
+}
+.rhythm-heading {
+  align-items:flex-end;
+  margin-bottom:1rem;
+}
+.rhythm-heading .eyebrow {
+  margin-bottom:.45rem;
+}
+/* Durante la partida la cabecera se compacta para dejar sitio al escenario. */
+:scope:not([data-state=library]) .rhythm-heading {
+  align-items:center;
+  margin-bottom:.7rem;
+}
+:scope:not([data-state=library]) .rhythm-heading .eyebrow {
+  display:none;
+}
+:scope:not([data-state=library]) .rhythm-heading h2 {
+  font-size:clamp(1.3rem,3vw,1.7rem);
+}
+.rhythm-lead,.rhythm-hint {
+  color:var(--muted);
+}
+.tag {
+  display:inline-block;
+  width:fit-content;
+  padding:.12rem .55rem;
+  border:1px solid #5c6a55;
+  border-radius:99px;
+  color:#e6dcbc;
+  background:#1b2924;
+  font-size:.75rem;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+.tag:empty {
+  display:none;
+}
+kbd {
+  display:inline-block;
+  min-width:1.5rem;
+  padding:0 .3rem;
+  border:1px solid #d6c58b80;
+  border-radius:.3rem;
+  color:#fff1c9;
+  background:#111a17;
+  font:700 .78rem/1.5 system-ui,sans-serif;
+  text-align:center;
+}
+
+/* ---------------------------------------------------------
+   Estado "library": selección de melodía
+   --------------------------------------------------------- */
+.rhythm-library-view {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(17rem,21rem);
+  align-items:start;
+  gap:1.25rem;
+}
+.rhythm-library-main {
+  display:grid;
+  gap:1rem;
+  min-width:0;
+}
+.rhythm-options {
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(12rem,1fr);
+  align-items:end;
+  gap:.9rem;
+}
+.rhythm-difficulty {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.45rem;
+  margin:0;
+  padding:0;
+  border:0;
+  min-width:0;
+}
+.rhythm-difficulty legend {
+  margin-bottom:.3rem;
+  padding:0;
+}
+.rhythm-difficulty label {
+  position:relative;
+  display:block;
+  cursor:pointer;
+}
+.rhythm-difficulty input {
+  position:absolute;
+  opacity:0;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  cursor:pointer;
+}
+.rhythm-difficulty span {
+  display:grid;
+  height:100%;
+  padding:.5rem .7rem;
+  border:1px solid var(--line);
+  border-radius:.6rem;
+  background:#172420;
+  transition:border-color .15s ease,background .15s ease;
+}
+.rhythm-difficulty small {
+  color:var(--muted);
+  font-size:.75rem;
+}
+.rhythm-difficulty input:checked + span {
+  border-color:var(--gold);
+  background:linear-gradient(135deg,#3a4a32,#1d2b25);
+  box-shadow:inset 0 0 0 1px var(--gold);
+}
+.rhythm-difficulty input:checked + span strong::before {
+  content:"✦ ";
+  color:var(--gold);
+}
+.rhythm-difficulty input:focus-visible + span {
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+}
+.rhythm-difficulty label:hover span {
+  border-color:#8f8760;
+}
+.rhythm-toggles {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.75rem 1.5rem;
+}
+.practice-option {
+  display:flex;
+  align-items:flex-start;
+  gap:.6rem;
+  color:var(--ink);
+  cursor:pointer;
+}
+.practice-option input {
+  width:1.15rem;
+  height:1.15rem;
+  margin:.2rem 0 0;
+  accent-color:var(--gold);
+}
+.practice-option span {
+  display:grid;
+}
+.practice-option small {
+  color:var(--muted);
+  font-size:.8rem;
+}
+.rhythm-settings {
+  flex:1 1 18rem;
+  max-width:28rem;
+  padding:.45rem .8rem;
+  border:1px solid var(--line);
+  border-radius:.6rem;
+  background:#162320;
+}
+.rhythm-settings summary {
+  color:var(--gold);
+  cursor:pointer;
+  font-size:.9rem;
+}
+.rhythm-settings summary:focus-visible {
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+  border-radius:.3rem;
+}
+.settings-grid {
+  display:grid;
+  gap:.35rem;
+  margin:.7rem 0 .3rem;
+}
+.settings-grid label {
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  margin-top:.45rem;
+  font-size:.88rem;
+}
+.settings-grid output {
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.settings-grid input[type=range] {
+  padding:0;
+  border:0;
+  background:none;
+  accent-color:var(--gold);
+}
+.settings-help {
+  color:var(--muted);
+  font-size:.78rem;
+}
+.rhythm-song-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));
+  gap:.7rem;
+}
+.rhythm-card {
+  position:relative;
+  display:grid;
+  min-height:136px;
+  grid-template-columns:2rem 1fr;
+  grid-template-rows:auto auto auto 1fr;
+  align-items:start;
+  gap:.22rem .7rem;
+  overflow:hidden;
+  padding:.9rem 1rem;
+  text-align:left;
+  background:linear-gradient(135deg,#20302b,#17231f 70%);
+  border-color:#47584a;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.rhythm-card::after {
+  position:absolute;
+  right:-1.5rem;
+  bottom:-2.7rem;
+  width:7rem;
+  height:7rem;
+  border:1px solid color-mix(in srgb,var(--song-color),transparent 68%);
+  border-radius:50%;
+  content:"";
+}
+.rhythm-card:hover {
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--song-color),transparent 30%);
+  background:linear-gradient(135deg,#2a3c33,#17231f 78%);
+}
+.rhythm-card.selected {
+  border-color:var(--song-color);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--song-color),#1b2a24 78%),#17231f 80%);
+  box-shadow:0 0 0 1px var(--song-color),0 .6rem 1.6rem #0006;
+}
+.song-sigil {
+  grid-row:1/5;
+  display:grid;
+  width:2rem;
+  aspect-ratio:1;
+  place-items:center;
+  border:1px solid color-mix(in srgb,var(--song-color),transparent 35%);
+  border-radius:50%;
+  color:var(--song-color);
+  box-shadow:0 0 1rem color-mix(in srgb,var(--song-color),transparent 82%);
+}
+.rhythm-card.selected .song-sigil {
+  color:#17211a;
+  background:var(--song-color);
+}
+.rhythm-card-title {
+  color:var(--ink);
+  font-family:Georgia,serif;
+  font-size:1.05rem;
+  line-height:1.25;
+}
+.rhythm-card-region,.rhythm-card-record {
+  color:var(--muted);
+  font-size:.8rem;
+}
+.rhythm-card-meta {
+  display:flex;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-top:.25rem;
+  color:var(--song-color);
+  font-size:.78rem;
+}
+.rhythm-empty {
+  grid-column:1/-1;
+  padding:1.5rem;
+  color:var(--muted);
+}
+
+/* Ficha de la melodía elegida, siempre visible junto a la lista. */
+.rhythm-briefing {
+  position:sticky;
+  top:1rem;
+  display:grid;
+  gap:.85rem;
+  padding:1.2rem;
+  border:1px solid color-mix(in srgb,var(--song-color,#edc47a),#45504a 45%);
+  border-radius:1rem;
+  background:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--song-color,#edc47a),transparent 84%),transparent 60%),linear-gradient(160deg,#22332b,#172420);
+  box-shadow:0 1rem 2.5rem #0006;
+}
+.briefing-head {
+  display:flex;
+  align-items:center;
+  gap:.85rem;
+}
+.briefing-head h3 {
+  font-family:Georgia,serif;
+  font-size:1.45rem;
+  font-weight:400;
+  line-height:1.15;
+}
+.briefing-region {
+  color:var(--muted);
+  font-size:.88rem;
+}
+.selected-sigil {
+  display:grid;
+  flex:0 0 3.2rem;
+  aspect-ratio:1;
+  place-items:center;
+  border:1px solid var(--song-color);
+  border-radius:50%;
+  color:var(--song-color);
+  font-size:1.5rem;
+  box-shadow:0 0 1.5rem color-mix(in srgb,var(--song-color),transparent 70%);
+}
+.briefing-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem;
+}
+.briefing-tags .is-practice {
+  border-color:#8fc59a;
+  color:#c5ecc9;
+}
+.briefing-stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.55rem;
+  margin:0;
+}
+.briefing-stats div {
+  padding:.45rem .55rem;
+  border-radius:.5rem;
+  background:#0f1916a8;
+}
+.briefing-stats dt {
+  color:#c7bb91;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.briefing-stats dd {
+  margin:0;
+  color:#fff4d4;
+  font-size:.95rem;
+  font-variant-numeric:tabular-nums;
+}
+.briefing-motif-wrap {
+  display:grid;
+  gap:.35rem;
+}
+.briefing-motif {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.3rem;
+}
+.motif-chip {
+  display:grid;
+  width:1.8rem;
+  aspect-ratio:1;
+  place-items:center;
+  border:1.5px solid var(--lane-color);
+  border-radius:.35rem;
+  color:var(--lane-color);
+  background:#101a17;
+  font-size:.78rem;
+  font-weight:800;
+}
+.start-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  width:100%;
+  min-height:3.4rem;
+  font-size:1.12rem;
+  letter-spacing:.02em;
+  box-shadow:0 0 0 0 #edc47a66;
+  animation:start-glow 2.4s ease-in-out infinite;
+}
+.start-button:focus-visible {
+  outline:3px solid #fff1c5;
+  outline-offset:3px;
+}
+.briefing-hint {
+  color:var(--muted);
+  font-size:.8rem;
+  text-align:center;
+}
+
+/* ---------------------------------------------------------
+   Partida: marcador y escenario
+   --------------------------------------------------------- */
+.rhythm-hud {
+  display:grid;
+  grid-template-columns:minmax(10rem,2fr) repeat(3,minmax(5.5rem,1fr));
+  align-items:center;
+  gap:.8rem;
+  margin:0 0 .8rem;
+  padding:.7rem 1rem;
+  border:1px solid #455349;
+  border-radius:.8rem;
+  background:linear-gradient(90deg,#1d2b26,#19252b);
+}
+.rhythm-hud>div {
+  display:grid;
+  gap:.12rem;
+  min-width:0;
+}
+.rhythm-hud strong {
+  overflow:hidden;
+  color:#fff4d4;
+  font-variant-numeric:tabular-nums;
+  font-size:1.18rem;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.hud-song .tag {
+  margin-top:.15rem;
+}
+.hud-combo.hot strong {
+  color:var(--gold);
+  text-shadow:0 0 .8rem #edc47a99;
+}
+.hud-label {
+  font-size:.62rem;
+}
+.rhythm-progress-wrap {
+  height:5px;
+  margin:-.35rem 0 .7rem;
+  overflow:hidden;
+  border-radius:99px;
+  background:#17211d;
+}
+.rhythm-progress-wrap progress {
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  accent-color:#edc47a;
+  appearance:none;
+}
+.rhythm-progress-wrap progress::-webkit-progress-bar {background:#17211d}
+.rhythm-progress-wrap progress::-webkit-progress-value {background:linear-gradient(90deg,#8f9e6c,#edc47a);box-shadow:0 0 10px #edc47a}
+.rhythm-progress-wrap progress::-moz-progress-bar {background:linear-gradient(90deg,#8f9e6c,#edc47a)}
+
+.rhythm-stage {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #675d3e;
+  border-radius:1rem;
+  background:#0e1813;
+  box-shadow:0 1.2rem 3rem #050b0960;
+  outline:none;
+}
+.rhythm-stage:focus-visible {
+  box-shadow:0 0 0 2px var(--gold),0 1.2rem 3rem #050b0960;
+}
+.rhythm-canvas-wrap {
+  position:relative;
+  /* Se adapta a la altura de la ventana para que los botones de nota quepan. */
+  height:clamp(340px,calc(100vh - 330px),680px);
+  height:clamp(340px,calc(100svh - 330px),680px);
+}
+#rhythm-canvas {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+/* Héroe en el punto de fuga: de él nacen las gemas. */
+.hero-stage {
+  position:absolute;
+  z-index:2;
+  top:1.5%;
+  left:50%;
+  display:grid;
+  justify-items:center;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.stage-caption {
+  padding:.2rem .6rem;
+  border:1px solid #d6bd7750;
+  border-radius:99px;
+  background:#101a17b8;
+  font-size:.56rem;
+  white-space:nowrap;
+}
+.hero-sprite {
+  position:relative;
+  z-index:1;
+  margin-top:.25rem;
+  filter:drop-shadow(0 0 8px #f0d58755) drop-shadow(0 2px 0 #0008);
+}
+.pixel-hero {
+  display:block;
+  width:clamp(58px,7.5vw,88px);
+  height:auto;
+  image-rendering:pixelated;
+  transform-origin:50% 100%;
+}
+.hero-eyes-closed {
+  display:none;
+}
+.hero-stage.performing .hero-eyes-closed {
+  display:inline;
+}
+.hero-stage.beat .pixel-hero {
+  animation:hero-beat .32s ease-out;
+}
+.hero-stage.performing .pixel-hero {
+  animation:hero-play .28s ease-out;
+}
+.hero-stage.performing .hero-sprite {
+  filter:drop-shadow(0 0 14px #ffe6a8) drop-shadow(0 2px 0 #0008);
+}
+.hero-aura {
+  position:absolute;
+  z-index:0;
+  bottom:-.4rem;
+  width:6rem;
+  height:1.6rem;
+  border-radius:50%;
+  background:#ecc86d33;
+  filter:blur(10px);
+}
+.hero-note {
+  position:absolute;
+  z-index:2;
+  top:58%;
+  left:50%;
+  color:#ffe6a8;
+  font-size:1.1rem;
+  text-shadow:0 0 .6rem #edc47a;
+  animation:note-float 1.2s ease-out forwards;
+}
+
+/* Cuenta atrás: transparente para ver las gemas que ya se acercan. */
+.rhythm-countdown {
+  position:absolute;
+  z-index:6;
+  top:52%;
+  left:50%;
+  min-width:9rem;
+  padding:.3rem 1.4rem;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  color:#fff1c5;
+  background:radial-gradient(closest-side,#0b120ecc,#0b120e00);
+  font-family:Georgia,serif;
+  font-size:clamp(4rem,12vw,7.5rem);
+  line-height:1;
+  text-align:center;
+  text-shadow:0 0 1.6rem #f1d68b,0 3px 0 #0009;
+  pointer-events:none;
+}
+.rhythm-countdown.is-word {
+  font-size:clamp(1.8rem,5vw,3rem);
+  letter-spacing:.04em;
+}
+.rhythm-countdown.tick {
+  animation:countdown-tick .45s cubic-bezier(.2,1.6,.4,1);
+}
+
+.rhythm-judgement {
+  position:absolute;
+  z-index:7;
+  top:66%;
+  left:50%;
+  display:grid;
+  justify-items:center;
+  min-width:11rem;
+  transform:translate(-50%,-50%) scale(.8);
+  opacity:0;
+  color:#fff2cc;
+  font-family:Georgia,serif;
+  font-size:clamp(1.15rem,3vw,1.8rem);
+  font-weight:700;
+  text-align:center;
+  text-shadow:0 2px 4px #000,0 0 1rem #edc47a;
+  pointer-events:none;
+}
+.rhythm-judgement small {
+  font-family:system-ui,sans-serif;
+  font-size:.8rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  opacity:.85;
+}
+.rhythm-judgement.pop {
+  animation:judgement-pop .7s ease-out forwards;
+}
+.rhythm-judgement.miss {color:#ffbf9d;text-shadow:0 2px 4px #000,0 0 1rem #e78465}
+.rhythm-judgement.perfect {color:#ffe8a0}
+.rhythm-judgement.great {color:#bfe5aa;text-shadow:0 2px 4px #000,0 0 1rem #8fcf74}
+.rhythm-judgement.good {color:#b5dff2;text-shadow:0 2px 4px #000,0 0 1rem #6fb3d6}
+
+/* Botones táctiles bajo la línea dorada, alineados con los carriles. */
+.lane-controls {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  width:min(90%,880px);
+  margin:0 auto;
+  padding:.35rem 0 .7rem;
+}
+.lane-button {
+  display:grid;
+  justify-items:center;
+  gap:.25rem;
+  min-width:0;
+  min-height:3.6rem;
+  padding:.3rem .2rem;
+  border:0;
+  border-radius:.7rem;
+  background:transparent;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.lane-button:hover:not(:disabled),.lane-button.pressed {
+  background:#ffffff08;
+}
+.lane-button:focus-visible {
+  outline:2px solid var(--lane-color);
+  outline-offset:-2px;
+}
+.lane-orb {
+  display:block;
+  width:clamp(2.2rem,5vw,3.1rem);
+  aspect-ratio:1;
+  border:2px solid var(--lane-color);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff9,transparent 17%),radial-gradient(circle,#26352c,#101815 70%);
+  box-shadow:0 0 8px color-mix(in srgb,var(--lane-color),transparent 55%),inset 0 0 8px #000;
+  transition:transform .06s ease,box-shadow .06s ease,background .06s ease;
+}
+.lane-button.pressed .lane-orb {
+  transform:scale(.88);
+  background:var(--lane-color);
+  box-shadow:0 0 1.5rem var(--lane-color);
+}
+
+/* Pausa y resultado: capas sobre el escenario. */
+.rhythm-overlay {
+  position:absolute;
+  z-index:9;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.35rem;
+  padding:1.2rem;
+  background:radial-gradient(ellipse at 50% 30%,#2d3d2fe6,#0b130fef 70%);
+  backdrop-filter:blur(3px);
+  text-align:center;
+  animation:overlay-arrive .3s ease-out;
+}
+.rhythm-overlay h3 {
+  margin:.2rem 0;
+  font-family:Georgia,serif;
+  font-size:clamp(1.7rem,5vw,2.8rem);
+  font-weight:400;
+  outline:none;
+}
+.overlay-note {
+  color:#d2dacd;
+}
+.result-score {
+  display:grid;
+  margin:.3rem 0 .5rem;
+  color:#f1d68b;
+  font-size:clamp(2.3rem,7vw,3.8rem);
+  font-variant-numeric:tabular-nums;
+  line-height:1.05;
+}
+.result-score small {
+  color:var(--muted);
+  font-size:.9rem;
+}
+.result-stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.4rem;
+  width:min(100%,34rem);
+  margin:0;
+}
+.result-stats div {
+  padding:.35rem .4rem;
+  border:1px solid #3e4c41;
+  border-radius:.5rem;
+  background:#0f1916c0;
+}
+.result-stats dt {
+  color:#c7bb91;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.result-stats dd {
+  margin:0;
+  color:#fff4d4;
+  font-variant-numeric:tabular-nums;
+}
+.result-record {
+  margin-top:.5rem;
+  color:#d2dacd;
+}
+.result-record.new-record {
+  color:var(--gold);
+  font-weight:700;
+  text-shadow:0 0 .8rem #edc47a88;
+}
+.rhythm-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:.6rem;
+  margin-top:1rem;
+}
+.rhythm-actions button {
+  min-width:9.5rem;
+}
+.rhythm-game-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.6rem;
+  margin:.8rem 0;
+}
+.rhythm-game-actions span {
+  flex:1;
+  color:var(--muted);
+  text-align:right;
+}
+.rhythm-hint {
+  font-size:.88rem;
+}
+.rhythm-hint strong {
+  color:var(--ink);
+}
+
+/* ---------------------------------------------------------
+   Animaciones
+   --------------------------------------------------------- */
+
+
+
+
+
+
+
+
+/* ---------------------------------------------------------
+   Pantallas medianas y pequeñas
+   --------------------------------------------------------- */
+@media(max-width:900px) {
+  .rhythm-library-view {grid-template-columns:1fr}
+  /* La ficha se convierte en una barra fija inferior con el botón siempre a mano. */
+  .rhythm-briefing {
+    position:sticky;
+    z-index:20;
+    top:auto;
+    bottom:.6rem;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:.35rem .9rem;
+    padding:.75rem .9rem;
+    border-radius:.9rem;
+    backdrop-filter:blur(6px);
+  }
+  .rhythm-briefing > .eyebrow,.briefing-motif-wrap,.briefing-hint {display:none}
+  .briefing-head {grid-column:1}
+  .briefing-head h3 {font-size:1.12rem}
+  .selected-sigil {flex-basis:2.3rem;font-size:1.1rem}
+  .briefing-tags {grid-column:1}
+  .briefing-stats {grid-column:1;display:flex;flex-wrap:wrap;gap:.2rem .8rem}
+  .briefing-stats div {padding:0;background:none}
+  .briefing-stats dt {display:inline;font-size:.62rem}
+  .briefing-stats dd {display:inline;margin-left:.25rem;font-size:.82rem}
+  .start-button {grid-column:2;grid-row:1/4;width:auto;padding-inline:1.2rem}
+  .rhythm-options {grid-template-columns:1fr}
+  .result-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:560px) {
+  .rhythm-heading {align-items:flex-start}
+  .rhythm-song-list {grid-template-columns:1fr}
+  .rhythm-card {min-height:112px}
+  .rhythm-difficulty small {display:none}
+  /* Ficha compacta: canción, dificultad, datos clave y botón en poco espacio. */
+  .rhythm-briefing {grid-template-columns:1fr;gap:.3rem;padding:.6rem .75rem;bottom:.4rem}
+  .briefing-head {gap:.55rem}
+  .briefing-head h3 {font-size:1.02rem}
+  .briefing-region {display:none}
+  .selected-sigil {flex-basis:1.9rem;font-size:.9rem}
+  .briefing-tags .tag {padding:.05rem .45rem;font-size:.68rem}
+  .briefing-tags #briefing-practice:not(.is-practice) {display:none}
+  .briefing-stats div:nth-child(n+4) {display:none}
+  .start-button {grid-column:1;grid-row:auto;width:100%;min-height:2.9rem;font-size:1.02rem}
+  .rhythm-hud {grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem .6rem;padding:.6rem .7rem}
+  .hud-song {grid-column:1/-1;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem}
+  .rhythm-hud strong {font-size:1rem}
+  .hud-label {font-size:.55rem}
+  .rhythm-stage {border-radius:.7rem}
+  .rhythm-canvas-wrap {height:clamp(300px,calc(100svh - 370px),540px)}
+  .stage-caption {display:none}
+  .pixel-hero {width:52px}
+  .lane-controls {width:98%;padding-bottom:.5rem}
+  .lane-button {min-height:4rem}
+  .lane-orb {width:clamp(2.4rem,14vw,3rem)}
+  .rhythm-overlay {padding:.8rem}
+  .result-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rhythm-actions button {min-width:0;flex:1 1 8rem}
+  .rhythm-game-actions button {flex:1 1 auto}
+  .rhythm-game-actions span {flex-basis:100%;text-align:left}
+}
+@media(prefers-reduced-motion:reduce) {
+  .start-button,.rhythm-countdown.tick,.rhythm-overlay,.hero-note {animation:none}
+  .hero-stage.beat .pixel-hero,.hero-stage.performing .pixel-hero {animation:none}
+  .rhythm-card,.lane-orb,.rhythm-difficulty span {transition:none}
+}
+
+}
+
+@keyframes start-glow {
+  0%,100% {box-shadow:0 0 0 0 #edc47a00}
+  50% {box-shadow:0 0 1.4rem .1rem #edc47a55}
+}
+
+@keyframes hero-beat {
+  0% {transform:translateY(0) scaleY(1)}
+  30% {transform:translateY(-3px) scaleY(1.03)}
+  100% {transform:translateY(0) scaleY(1)}
+}
+
+@keyframes hero-play {
+  0% {transform:translateY(0) rotate(0)}
+  40% {transform:translateY(-6px) rotate(-4deg)}
+  75% {transform:translateY(1px) rotate(3deg)}
+  100% {transform:translateY(0) rotate(0)}
+}
+
+@keyframes note-float {
+  from {opacity:1;transform:translate(-50%,0) scale(.8)}
+  to {opacity:0;transform:translate(calc(-50% + var(--drift,0px)),-56px) scale(1.15)}
+}
+
+@keyframes countdown-tick {
+  from {transform:translate(-50%,-50%) scale(1.35);opacity:.4}
+  to {transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+
+@keyframes judgement-pop {
+  0% {opacity:0;transform:translate(-50%,-30%) scale(.7)}
+  18% {opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  70% {opacity:1;transform:translate(-50%,-58%) scale(1)}
+  100% {opacity:0;transform:translate(-50%,-80%) scale(.96)}
+}
+
+@keyframes overlay-arrive {
+  from {opacity:0}
+  to {opacity:1}
+}

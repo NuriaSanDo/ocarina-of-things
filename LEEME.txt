@@ -1,0 +1,47 @@
+OCARINA OF THINGS — Prototipo web con Bluetooth
+
+1. Descomprime el ZIP y abre Ocarina_Web_BLE/Ocarina_Web_BLE.ino en
+   Arduino IDE. Selecciona tu placa ESP32-WROVER, con esp32 de Espressif
+   Systems 3.x, y sube el sketch. Deja partituras.h junto al .ino.
+2. Reutiliza el buzzer pasivo en GPIO13 y los pulsadores a GND:
+   L=27, R=26, X=25, Y=33, A=32.
+3. En la carpeta de index.html, ejecuta en Windows:
+       py -m http.server 8000 --bind 127.0.0.1
+4. Abre http://localhost:8000 en Chrome, pulsa «Conectar por Bluetooth»
+   y elige «Ocarina Web BLE». El servidor es local y no necesita Internet.
+
+PRUEBA
+- En el menú principal puedes elegir los controles del teclado:
+  3DS (L R X Y A), N64 (A ↓ → ← ↑) o Teclado QWERTY (A S D F G).
+  Se guardan en el navegador y las ayudas muestran las teclas activas.
+- En Música, toca con el teclado, el piano web o los pulsadores físicos.
+  Debe sonar el buzzer.
+- Selecciona un medallón, consulta la secuencia o «Ver notas y duraciones»,
+  y pulsa «Escuchar». Debe sonar en el buzzer e iluminarse el medallón.
+- Vuelve al menú. Los pulsadores quedan en silencio con la web conectada.
+- Desconecta el Bluetooth de la web. La placa vuelve al modo autónomo
+  con las partituras integradas. Pierre guarda las melodías en el navegador.
+- El HTML también funciona con el audio del navegador al abrirlo solo.
+- Para desbloquear Terrible desafío, toca la Canción de la Curación en
+  Música (con el modo completamente libre desactivado). Incluye Duelo
+  rítmico y Escucha y repite. Al tercer fallo aparece la luna.
+- Actualiza juntos el sketch y el HTML. La placa aplica el modo web:
+  menú en silencio, modo completamente libre solo con notas sueltas y
+  desafíos limitados a las notas y señales de la partida.
+
+Este paquete es independiente del prototipo anterior.
+
+SENDERO DE LAS MELODÍAS
+- Entra desde el menú y elige una de las 13 partituras de la ocarina.
+  Se conservan sus frecuencias y duraciones. La dificultad cambia la
+  velocidad de las gemas en pantalla. Los récords se guardan aparte de
+  los obtenidos con la biblioteca anterior.
+- Usa el teclado elegido en el menú, los botones de pantalla o los cinco
+  pulsadores de la ocarina. En la biblioteca, pulsa un botón físico para
+  comprobar que se detecta. Mantén pulsadas las notas con estela en juego.
+- El acompañamiento suena en el navegador. El modo práctica añade una
+  melodía guía y no guarda récords. Ajusta la sincronía si lo necesitas.
+- Por defecto las notas también suenan en el navegador, con sonido
+  sostenido. El buzzer usa las cinco notas breves de la placa si lo eliges.
+- Si ya tienes cargado el sketch BLE de este paquete, puedes reutilizarlo.
+- Mantén sendero.js y sendero.css junto a index.html.
