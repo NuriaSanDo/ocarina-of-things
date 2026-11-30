@@ -877,6 +877,11 @@
         this.createButtons();
         window.addEventListener('keydown', (event) => this.keyDown(event));
         window.addEventListener('keyup', (event) => this.keyUp(event));
+        window.addEventListener('ocarina-gamepad-note', ({ detail: { nota, pulsado } }) => {
+          const ahora = performance.now();
+          if (pulsado) this.press(nota, ahora, 'gamepad', true);
+          else this.release(nota, ahora, 'gamepad');
+        });
         window.addEventListener('blur', () => this.releaseAll());
         // Máscara de botones de la placa: un bit por carril (pulsado = 1).
         window.addEventListener('ocarina-buttons', (event) => this.boardButtons(event.detail.mask, event.detail.initial));

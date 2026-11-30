@@ -28,12 +28,17 @@
           <option value="qwerty">A S D F G</option>
         </select>
       </label>
-      <div class="connection"><span id="ble-status" class="local" role="status">Audio del navegador</span><button id="ble-connect" type="button"><span id="ble-connect-label">Conectar por Bluetooth</span><span id="ble-compact-label" class="ble-compact-label" aria-hidden="true">Bluetooth</span></button></div>
+      <div class="connection"><span id="ble-status" class="local" role="status">Audio del navegador</span><button id="ble-connect" type="button"><span id="ble-connect-label">Conectar por Bluetooth</span><span id="ble-compact-label" class="ble-compact-label" aria-hidden="true">Bluetooth</span></button><button id="usb-connect" type="button" disabled>Conectar por USB</button></div>
     </div>
   </div>
 </header>
 <div class="shell">
 <main>
+<div id="gamepad-panel">
+  <button id="gamepad-detect" type="button">Detectar mando</button>
+  <span id="gamepad-status" class="muted" role="status">Conecta el mando USB y pulsa un botón.</span>
+  <button id="gamepad-map" type="button" hidden>Asignar botones</button>
+</div>
 <section id="menu" class="home" aria-labelledby="main-title">
 <div><p class="section-kicker">Una ocarina conectada · ESP32</p><h1 id="main-title" tabindex="-1">Ocarina of Things</h1><p class="intro">Toca las canciones de Hyrule con el teclado, la pantalla o tu propia ocarina por Bluetooth. Elige por dónde empezar.</p>
 <nav class="menu" aria-label="Modos de la ocarina">
@@ -100,7 +105,7 @@
   <div id="rhythm-library-view" class="rhythm-library-view">
     <div class="rhythm-library-main">
       <p class="rhythm-lead">Elige una melodía, ajusta el reto y sigue las gemas hasta la línea dorada. Cada gema representa una nota de la canción.</p>
-      <p id="rhythm-ble-input" class="rhythm-hint">Para usar la ocarina, conéctala por Bluetooth.</p>
+      <p id="rhythm-ble-input" class="rhythm-hint">Para usar la ocarina, conéctala por USB o Bluetooth.</p>
       <div class="rhythm-options">
         <fieldset class="rhythm-difficulty">
           <legend>Dificultad</legend>
@@ -143,7 +148,7 @@
       <dl id="briefing-stats" class="briefing-stats"></dl>
       <div class="briefing-motif-wrap"><span class="hud-label">FRASE</span><div id="briefing-motif" class="briefing-motif" aria-label="Frase de la melodía"></div></div>
       <button id="rhythm-start" class="primary start-button" type="button"><span aria-hidden="true">▶</span> Comenzar viaje</button>
-      <p class="briefing-hint">Teclas <span id="rhythm-key-hint"></span>, botones en pantalla o la placa por Bluetooth.</p>
+      <p class="briefing-hint">Teclas <span id="rhythm-key-hint"></span>, botones en pantalla o la placa por USB o Bluetooth.</p>
     </aside>
   </div>
 
@@ -278,16 +283,21 @@ function syncBoardMode() {
 }
 
 function refreshConnection(message) {
-  $('ble-connect').disabled = connecting || !navigator.bluetooth;
-  $('ble-connect-label').textContent = link ? 'Desconectar' : 'Conectar por Bluetooth';
-  $('ble-compact-label').textContent = link ? 'Desconectar' : 'Bluetooth';
-  $('ble-status').textContent = message || (link ? 'Salida: buzzer del ESP32' : 'Audio del navegador');
+  const usb = $('usb-connect');
+  const porUSB = link?.usb === true;
+  $('ble-connect').disabled = connecting || porUSB || !navigator.bluetooth;
+  $('ble-connect-label').textContent = link && !porUSB ? 'Desconectar' : 'Conectar por Bluetooth';
+  $('ble-compact-label').textContent = link && !porUSB ? 'Desconectar' : 'Bluetooth';
+  usb.hidden = !navigator.serial;
+  usb.disabled = connecting || !navigator.serial || Boolean(link && !porUSB);
+  usb.textContent = porUSB ? 'Desconectar USB' : 'Conectar por USB';
+  $('ble-status').textContent = message || (link ? (porUSB ? 'USB · ESP32 conectada' : 'Salida: buzzer del ESP32') : 'Audio del navegador');
   const connectionState = link ? 'connected' : 'local';
   if (document.documentElement.dataset.ble !== connectionState) {
     document.documentElement.dataset.ble = connectionState;
     $('rhythm-ble-input').textContent = link
       ? 'Ocarina conectada. Pulsa un botón para comprobar la entrada.'
-      : 'Para usar la ocarina, conéctala por Bluetooth.';
+      : 'Para usar la ocarina, conéctala por USB o Bluetooth.';
     window.dispatchEvent(new Event('ocarina-connection'));
   }
 }
@@ -298,7 +308,7 @@ function closeConnection(current, message) {
   clearTimeout(current.pollTimer);
   current.detachButtons();
   publishBoardButtons(0);
-  current.device.gatt.disconnect();
+  current.disconnect();
   stopAudio();
   history = [];
   $('music-status').textContent = '';
@@ -311,7 +321,7 @@ function sendPacket(bytes, valid = () => true) {
   if (!current) return Promise.resolve(false);
   const sent = current.queue.then(async () => {
     if (link !== current || !valid()) return false;
-    await current.output.writeValueWithResponse(Uint8Array.from(bytes));
+    await current.write(Uint8Array.from(bytes));
     return link === current;
   }).catch(() => {
     closeConnection(current, 'Conexión perdida · audio del navegador');
@@ -370,6 +380,7 @@ function pollRhythmButtons(current) {
 }
 
 async function connectOcarina() {
+  if (link?.usb) return;
   if (link) {
     closeConnection(link);
     return;
@@ -388,7 +399,11 @@ async function connectOcarina() {
     const input = await service.getCharacteristic(bleButtons);
     const mask = readButtonMask(await input.readValue());
     if (mask === null) throw Error('La placa no devuelve un estado de pulsadores compatible.');
-    current = {device, output, input, mask, queue: Promise.resolve()};
+    current = {
+      device, input, mask, queue: Promise.resolve(),
+      disconnect: () => device.gatt.disconnect(),
+      write: bytes => output.writeValueWithResponse(bytes),
+    };
     const onButtons = event => {
       const nextMask = readButtonMask(event.target.value);
       if (nextMask === null) return;
@@ -423,6 +438,143 @@ async function connectOcarina() {
   } finally {
     connecting = false;
     refreshConnection(message);
+  }
+}
+
+async function connectUSB() {
+  if (link?.usb) {
+    closeConnection(link, 'USB desconectado · audio del navegador');
+    return;
+  }
+  if (link || connecting || !navigator.serial) return;
+
+  connecting = true;
+  refreshConnection('Buscando ocarina por USB…');
+  let port, reader, writer, current, saludo, limite, latido;
+  let puertoAbierto = false;
+  let cerrado = false;
+  let mascara = 0;
+  let ultimaRespuesta = performance.now();
+  let resolverSaludo, rechazarSaludo;
+  let mensaje, falloLectura;
+  const encoder = new TextEncoder();
+  const escribir = linea => writer.write(encoder.encode(linea + '\n'));
+
+  async function cerrar() {
+    if (cerrado) return;
+    cerrado = true;
+    clearInterval(saludo);
+    clearTimeout(limite);
+    clearInterval(latido);
+    try { if (writer) await escribir('OCA BYE'); } catch {}
+    try { await reader?.cancel(); } catch {}
+    reader?.releaseLock();
+    writer?.releaseLock();
+    try { if (puertoAbierto) await port.close(); } catch {}
+  }
+
+  function perderConexion(error) {
+    if (cerrado) return;
+    if (link && link === current) {
+      closeConnection(current, 'USB desconectado · audio del navegador');
+    } else {
+      falloLectura = error;
+      rechazarSaludo(error);
+    }
+  }
+
+  async function leerRespuestas() {
+    const decoder = new TextDecoder();
+    let pendiente = '';
+    try {
+      while (!cerrado) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        pendiente += decoder.decode(value, { stream: true });
+        const lineas = pendiente.split('\n');
+        pendiente = lineas.pop();
+        if (pendiente.length > 512) pendiente = '';
+
+        for (const raw of lineas) {
+          if (cerrado) return;
+          const linea = raw.trim();
+          const estado = /^OCA (READY|MASK) (\d{1,2})$/.exec(linea);
+          if (estado && Number(estado[2]) <= 31) {
+            mascara = Number(estado[2]);
+            ultimaRespuesta = performance.now();
+            if (estado[1] === 'READY') resolverSaludo();
+            if (link && link === current) acceptBoardButtons(current, mascara);
+          } else if (linea === 'OCA PONG') {
+            ultimaRespuesta = performance.now();
+          } else if (linea === 'OCA BUSY') {
+            perderConexion(new Error('Desconecta primero la ESP32 de Bluetooth.'));
+            return;
+          } else if (linea === 'OCA CLOSED') {
+            perderConexion(new Error('Se cerró la sesión USB.'));
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      perderConexion(error);
+      return;
+    }
+    perderConexion(new Error('Se cerró el puerto USB.'));
+  }
+
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    puertoAbierto = true;
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+    const listo = new Promise((resolve, reject) => {
+      resolverSaludo = resolve;
+      rechazarSaludo = reject;
+    });
+    void leerRespuestas();
+    const saludar = () => escribir('\nOCA HELLO').catch(rechazarSaludo);
+    saludo = setInterval(saludar, 300);
+    limite = setTimeout(() => {
+      rechazarSaludo(new Error('La ESP32 no responde. Comprueba que has cargado el sketch USB.'));
+    }, 5000);
+    saludar();
+    await listo;
+    if (falloLectura) throw falloLectura;
+    clearInterval(saludo);
+    clearTimeout(limite);
+
+    stopAudio();
+    challenge.interrupt('Empieza una nueva partida con la ocarina conectada.');
+    current = {
+      usb: true, mask: mascara, receivesNotifications: true, queue: Promise.resolve(),
+      detachButtons() {},
+      disconnect() {
+        connecting = true;
+        void cerrar().finally(() => {
+          connecting = false;
+          refreshConnection();
+        });
+      },
+      write(bytes) {
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        return escribir('OCA CMD ' + hex);
+      },
+    };
+    link = current;
+    history = [];
+    publishBoardButtons(current.mask, true);
+    syncBoardMode();
+    latido = setInterval(() => {
+      if (performance.now() - ultimaRespuesta > 4000) perderConexion();
+      else escribir('OCA PING').catch(perderConexion);
+    }, 1000);
+  } catch (error) {
+    await cerrar();
+    if (error.name !== 'NotFoundError') mensaje = 'USB: ' + error.message;
+  } finally {
+    connecting = false;
+    refreshConnection(mensaje);
   }
 }
 
@@ -1086,6 +1238,7 @@ const challenge = (() => {
 
 function initialize() {
   $('ble-connect').onclick = connectOcarina;
+  $('usb-connect').onclick = connectUSB;
   window.addEventListener('ocarina-board-note', ({ detail: { note } }) => {
     if (!link || mode !== 'rhythm') return;
     const revision = inputRevision;
@@ -1096,7 +1249,7 @@ function initialize() {
     inputRevision++;
     sendPacket([0]);
   });
-  refreshConnection(navigator.bluetooth ? undefined : 'Bluetooth disponible en Chrome desde localhost');
+  refreshConnection(navigator.bluetooth || navigator.serial ? undefined : 'Abre Chrome desde localhost o HTTPS para conectar la ocarina.');
   $('challenge-link').hidden = !unlocked;
   for (const [index, song] of catalog.slice(0, 12).entries()) {
     const button = document.createElement('button');
@@ -1174,7 +1327,182 @@ function initialize() {
   updateControls();
 }
 
+
+function initializeGamepad() {
+  const detectar = $('gamepad-detect');
+  const asignar = $('gamepad-map');
+  const estado = $('gamepad-status');
+  if (!navigator.getGamepads) {
+    detectar.disabled = true;
+    estado.textContent = 'Abre la web en Chrome desde localhost para usar el mando.';
+    return;
+  }
+
+  // Posiciones del mando estándar: L, R, X (arriba), Y (izquierda), A (derecha).
+  const botonesEstandar = [4, 5, 3, 2, 1];
+  const asignaciones = new Map();
+  let mandoDetectado = null;
+  let calibracion = null;
+  let mandoActivo = null;
+  let anteriores = 0;
+  let notasSendero = 0;
+
+  function mostrarMensaje(texto) {
+    if (estado.textContent === texto) return;
+    estado.textContent = texto;
+  }
+
+  function notaSendero(nota, pulsado) {
+    window.dispatchEvent(new CustomEvent('ocarina-gamepad-note', {
+      detail: { nota, pulsado },
+    }));
+  }
+
+  function soltarNotas() {
+    for (let nota = 0; nota < keys.length; nota++) {
+      if (notasSendero & (1 << nota)) notaSendero(nota, false);
+    }
+    notasSendero = 0;
+  }
+
+  function reiniciarMando() {
+    soltarNotas();
+    mandoActivo = null;
+    anteriores = 0;
+    calibracion = null;
+  }
+
+  function actualizarMando() {
+    if (document.hidden || !document.hasFocus()) return;
+
+    let mandos;
+    try {
+      mandos = Array.from(navigator.getGamepads()).filter(mando => mando?.connected);
+    } catch (error) {
+      reiniciarMando();
+      mandoDetectado = null;
+      asignar.hidden = true;
+      mostrarMensaje(error.name === 'SecurityError'
+        ? 'Chrome bloquea el acceso al mando. Abre localhost en una pestaña independiente.'
+        : 'No se pudo consultar el mando.');
+      return;
+    }
+    const mando = mandos.find(mando => mando.index === mandoActivo)
+      || mandos.find(mando => mando.mapping === 'standard') || mandos[0];
+    mandoDetectado = mando || null;
+    asignar.hidden = !mando;
+
+    if (!mando) {
+      reiniciarMando();
+      mostrarMensaje('Chrome aún no detecta el mando. Conéctalo y pulsa y suelta un botón con esta pestaña activa.');
+      return;
+    }
+
+    if (mando.index !== mandoActivo) {
+      reiniciarMando();
+      mandoActivo = mando.index;
+      anteriores = maskDeMando(mando, botonesDe(mando));
+      mostrarEstadoMando(mando, botonesDe(mando));
+      return;
+    }
+    if (calibracion) {
+      calibrarMando(mando);
+      return;
+    }
+    const botones = botonesDe(mando);
+    mostrarEstadoMando(mando, botones);
+    if (!botones) return;
+    const actuales = maskDeMando(mando, botones);
+    const cambios = actuales ^ anteriores;
+    anteriores = actuales;
+
+    for (let nota = 0; nota < keys.length; nota++) {
+      const bit = 1 << nota;
+      if (!(cambios & bit)) continue;
+      if (!(actuales & bit)) {
+        if (notasSendero & bit) notaSendero(nota, false);
+        notasSendero &= ~bit;
+      } else if (mode === 'rhythm') {
+        notasSendero |= bit;
+        notaSendero(nota, true);
+      } else {
+        receiveNote(nota);
+      }
+    }
+  }
+
+  function botonesDe(mando) {
+    return asignaciones.get(mando.id) || (mando.mapping === 'standard' ? botonesEstandar : null);
+  }
+
+  function maskDeMando(mando, botones) {
+    let mask = 0;
+    botones?.forEach((boton, nota) => {
+      if (mando.buttons[boton]?.pressed) mask |= 1 << nota;
+    });
+    return mask;
+  }
+
+  function mostrarEstadoMando(mando, botones) {
+    const nombre = mando.id || 'Mando USB';
+    const indicacion = asignaciones.has(mando.id)
+      ? 'botones personalizados' : 'Xbox: LB, RB, Y, X, B';
+    mostrarMensaje(botones
+      ? 'Mando conectado · ' + nombre + ' · ' + indicacion
+      : 'Mando detectado · ' + nombre + ' · pulsa «Asignar botones».');
+  }
+
+  function calibrarMando(mando) {
+    const pulsados = Array.from(mando.buttons, (boton, i) => boton.pressed ? i : -1)
+      .filter(i => i >= 0);
+    if (!pulsados.length) {
+      calibracion.esperaSoltar = false;
+      return;
+    }
+    if (calibracion.esperaSoltar) return;
+    calibracion.esperaSoltar = true;
+    const boton = pulsados[0];
+    if (pulsados.length !== 1 || calibracion.botones.includes(boton)) {
+      mostrarMensaje('Suelta los botones y pulsa uno distinto para ' + keys[calibracion.botones.length] + '.');
+      return;
+    }
+    calibracion.botones.push(boton);
+    if (calibracion.botones.length === keys.length) {
+      asignaciones.set(mando.id, calibracion.botones);
+      anteriores = maskDeMando(mando, calibracion.botones);
+      calibracion = null;
+      mostrarEstadoMando(mando, botonesDe(mando));
+    } else {
+      mostrarMensaje('Suelta el botón y pulsa el que quieras para ' + keys[calibracion.botones.length] + '.');
+    }
+  }
+
+  detectar.onclick = () => {
+    activateAudio();
+    actualizarMando();
+  };
+  asignar.onclick = () => {
+    if (!mandoDetectado) return;
+    soltarNotas();
+    calibracion = { botones: [], esperaSoltar: true };
+    mostrarMensaje('Suelta los botones y pulsa el que quieras para L.');
+  };
+
+  function leerMando() {
+    actualizarMando();
+    requestAnimationFrame(leerMando);
+  }
+
+  window.addEventListener('blur', reiniciarMando);
+  window.addEventListener('ocarina-navigate', soltarNotas);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reiniciarMando();
+  });
+  requestAnimationFrame(leerMando);
+}
+
 initialize();
+initializeGamepad();
 </script>
 <script src="sendero.js"></script>
 </body>
