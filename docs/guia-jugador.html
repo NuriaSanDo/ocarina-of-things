@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sendero de las melodías — Guía del jugador</title>
+<!--
+  Fuente de docs/Guia-Sendero-de-las-melodias.pdf. Para regenerarla, abre esta
+  página en Edge o Chrome e imprímela como PDF en A4, sin márgenes y con
+  «Gráficos de fondo» activado.
+-->
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --paper: #f6f0df;
+    --paper-dark: #ece2c6;
+    --ink: #262a22;
+    --muted: #5f6655;
+    --green: #1f3a2e;
+    --green-2: #2f5a3f;
+    --gold: #b88a2c;
+    --gold-light: #edc47a;
+    --line: #dccfa9;
+    --L: #d98e58; --R: #7fb862; --X: #5fa7cf; --Y: #b386cf; --A: #d9b24f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #6b6b62;
+    color: var(--ink);
+    font: 10.6pt/1.55 "Segoe UI", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0; color: var(--green); }
+  p { margin: 0 0 .6em; }
+  strong { color: #1d2a22; }
+
+  /* ---------- Página ---------- */
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 8mm;
+    padding: 24mm 22mm 24mm;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 15% 0%, #fffaf0 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 100%, var(--paper-dark) 0%, transparent 60%),
+      var(--paper);
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media print { body { background: none; } .page { margin: 0; } }
+  .page::before { /* marco fino dorado */
+    content: ""; position: absolute; inset: 9mm;
+    border: .3mm solid #cdb57a; border-radius: 3mm; pointer-events: none;
+  }
+  .folio {
+    position: absolute; bottom: 13mm; left: 0; right: 0; text-align: center;
+    font: 9pt Georgia, serif; color: #8f7f52;
+  }
+  .folio::before, .folio::after { content: " ✦ "; color: var(--gold); font-size: 7pt; }
+
+  .kicker { font: 700 7.5pt/1 "Segoe UI", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 2.5mm; }
+  h2 { font-size: 27pt; line-height: 1.08; }
+  .rule { height: .4mm; width: 34mm; background: linear-gradient(90deg, var(--gold), transparent); margin: 4mm 0 6mm; border: 0; }
+  .lead { font-size: 11.6pt; color: #3b4234; margin-bottom: 7mm; max-width: 150mm; }
+  h3 { font-size: 14pt; margin: 8mm 0 3mm; }
+  h3::before { content: "✦ "; color: var(--gold); font-size: 9pt; vertical-align: 2px; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+
+  figure { margin: 0; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 2mm; font-style: italic; text-align: center; }
+  .shot {
+    display: block; width: 100%; border-radius: 2.5mm;
+    border: .4mm solid #4a4630; box-shadow: 0 1.5mm 5mm #0003;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.8pt; }
+  th { text-align: left; font: 700 7.4pt "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--green); padding: 2.2mm 3mm; }
+  th:first-child { border-radius: 1.5mm 0 0 0; } th:last-child { border-radius: 0 1.5mm 0 0; }
+  td { padding: 2.2mm 3mm; border-bottom: .25mm solid var(--line); vertical-align: middle; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center td, .center th { text-align: center; }
+  .center td:first-child, .center th:first-child { text-align: left; }
+
+  .tip {
+    border-left: 1.2mm solid var(--gold-light); background: #fbf2d6;
+    padding: 3.5mm 5mm; border-radius: 0 2mm 2mm 0; margin: 6mm 0 0; font-size: 10pt;
+  }
+  .tip b { color: var(--gold); font: 700 7.4pt "Segoe UI", sans-serif; letter-spacing: .18em; text-transform: uppercase; display: block; margin-bottom: 1mm; }
+
+  /* Teclas y gemas */
+  .key {
+    display: inline-grid; place-items: center; min-width: 6.4mm; height: 6.4mm; padding: 0 1.5mm;
+    border: .3mm solid #8d8160; border-bottom-width: .9mm; border-radius: 1.3mm;
+    background: #fffdf5; font: 700 8.6pt "Segoe UI", sans-serif; color: #2b2a22; vertical-align: middle;
+  }
+  .key.pad { border-color: #6f8fa6; background: #f2f7fb; color: #26415a; }
+  .key.shape { font-size: 10.5pt; }
+  .lane { display: inline-grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; border: .6mm solid; font: 700 9pt "Segoe UI", sans-serif; background: #fffaf0; }
+
+  /* Pasos de la partida */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .steps > div { padding: 5mm 4mm 4.5mm; border-radius: 3mm; background: var(--green); color: #e9dfc0; font-size: 9.3pt; line-height: 1.45; }
+  .steps .n { display: block; font: 400 22pt/1 Cambria, Georgia, serif; color: var(--gold-light); margin-bottom: 2mm; }
+  .steps b { display: block; font: 400 13pt Georgia, serif; color: #fff5da; margin-bottom: 1mm; }
+
+  /* Lista numerada sencilla */
+  .howto { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .howto li { counter-increment: s; position: relative; padding: 0 0 0 10mm; margin-bottom: 4mm; }
+  .howto li::before {
+    content: counter(s); position: absolute; left: 0; top: -.3mm;
+    width: 6.6mm; height: 6.6mm; border-radius: 50%; display: grid; place-items: center;
+    background: var(--green); color: var(--gold-light); font: 700 9pt Cambria, Georgia, serif;
+  }
+  .howto b { display: block; font: 400 12pt Georgia, serif; color: var(--green); }
+
+  /* Gemas */
+  .gems { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 2mm; }
+  .gem-card { display: grid; grid-template-columns: 22mm 1fr; gap: 4mm; align-items: center; padding: 4.5mm; border-radius: 3mm; background: #fffaf0b8; border: .3mm solid var(--line); font-size: 9.8pt; }
+  .gem-card svg { width: 22mm; height: 26mm; }
+  .gem-card b { display: block; font: 400 12.5pt Georgia, serif; color: var(--green); margin-bottom: 1mm; }
+
+  /* Puntos */
+  .grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .grade { text-align: center; padding: 4.5mm 2mm 4mm; border-radius: 3mm; background: #fffaf0; border: .3mm solid var(--line); }
+  .grade .g { font: 400 13pt Georgia, serif; color: var(--green); }
+  .grade .p { font: 400 24pt/1.1 Cambria, Georgia, serif; color: var(--gold); margin: 1.5mm 0 .5mm; }
+  .grade .w { font-size: 8.6pt; color: var(--muted); }
+  .grade.perfect { border-top: 1.6mm solid #e0b43f; }
+  .grade.great { border-top: 1.6mm solid #7fb862; }
+  .grade.good { border-top: 1.6mm solid #5fa7cf; }
+  .grade.miss { border-top: 1.6mm solid #d9785a; }
+  .formula {
+    font: 11.5pt Georgia, serif; text-align: center; padding: 4mm; margin: 6mm 0 3mm;
+    background: var(--green); color: #f6ecd0; border-radius: 2.5mm;
+  }
+  .formula em { color: var(--gold-light); font-style: normal; }
+  .facts { list-style: none; padding: 0; margin: 0; }
+  .facts li { padding: 2mm 0 2mm 6mm; position: relative; border-bottom: .25mm solid var(--line); }
+  .facts li::before { content: "◆"; position: absolute; left: 0; color: var(--gold); font-size: 7pt; top: 3.2mm; }
+
+  /* ---------- Portada ---------- */
+  .cover {
+    padding: 0; color: #f6ecd0;
+    background: radial-gradient(ellipse at 50% 38%, #3f6447 0%, #1d3428 45%, #0f1c16 100%);
+  }
+  .cover::before { border-color: #d4b26a; inset: 9mm; }
+  .hero-eyes-closed { display: none; }
+  .cover .stars-bg { position: absolute; inset: 0; }
+  .cover-inner { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34mm 22mm 26mm; }
+  .cover .brand { font: 600 8.5pt "Segoe UI", sans-serif; letter-spacing: .38em; color: var(--gold-light); text-transform: uppercase; }
+  .cover h1 { color: #fff5da; font-size: 44pt; line-height: 1.02; margin: 6mm 0 3mm; text-shadow: 0 1mm 3mm #0008; }
+  .cover .sub { font: italic 14pt Georgia, serif; color: #e3d3a4; }
+  .cover .hero-wrap { position: relative; margin: 14mm 0 8mm; }
+  .cover .hero-wrap::before { content: ""; position: absolute; left: 50%; top: 55%; width: 95mm; height: 95mm; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #f1d68b55, transparent 65%); }
+  .cover .hero-wrap svg { position: relative; width: 62mm; height: auto; image-rendering: pixelated; filter: drop-shadow(0 2mm 0 #0007); }
+  .cover .road { width: 140mm; height: auto; margin-top: -4mm; }
+  .cover .bottom { margin-top: auto; font: 9pt "Segoe UI", sans-serif; color: #cdbf95; letter-spacing: .08em; }
+  .cover .bottom strong { color: var(--gold-light); }
+
+  /* ---------- Contraportada ---------- */
+  .back {
+    color: #ecdfba;
+    background: radial-gradient(ellipse at 50% 20%, #3f6447 0%, #1d3428 50%, #0f1c16 100%);
+  }
+  .back::before { border-color: #d4b26a; }
+  .back h2, .back h3 { color: #fff5da; }
+  .back .lead { color: #d9cca4; }
+  .back strong { color: #fff5da; }
+  .back .folio { color: #cdb57a; }
+  .songs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; font-size: 9.4pt; }
+  .songs div { display: flex; justify-content: space-between; gap: 3mm; padding: 1.8mm 0; border-bottom: .25mm solid #ffffff1c; }
+  .songs span { color: #b9ac85; text-align: right; }
+  .back .tip { background: #ffffff12; color: #f1e7c9; border-left-color: var(--gold-light); margin-top: 0; }
+  .back .tip b { color: var(--gold-light); }
+  .back table td { border-bottom-color: #ffffff1f; color: #ecdfba; }
+  .back th { background: #0b1511; color: var(--gold-light); }
+</style>
+</head>
+<body>
+
+<!-- ============================ PORTADA ============================ -->
+<section class="page cover">
+  <svg class="stars-bg" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true" id="cover-stars"></svg>
+  <div class="cover-inner">
+    <div class="brand">Ocarina of Things</div>
+    <h1>Sendero de<br>las melodías</h1>
+    <div class="sub">Guía del jugador</div>
+    <div class="hero-wrap" id="cover-hero"></div>
+    <svg class="road" viewBox="0 0 280 70" aria-hidden="true">
+      <defs><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16231d" stop-opacity="0"/><stop offset="1" stop-color="#0b1410"/></linearGradient></defs>
+      <polygon points="105,0 175,0 270,70 10,70" fill="url(#rd)"/>
+      <g stroke="#d4b26a" stroke-width=".8" opacity=".75"><line x1="105" y1="0" x2="10" y2="70"/><line x1="175" y1="0" x2="270" y2="70"/></g>
+      <g stroke="#e8dfc4" stroke-width=".4" opacity=".25"><line x1="119" y1="0" x2="62" y2="70"/><line x1="133" y1="0" x2="114" y2="70"/><line x1="147" y1="0" x2="166" y2="70"/><line x1="161" y1="0" x2="218" y2="70"/></g>
+      <line x1="20" y1="56" x2="260" y2="56" stroke="#ffe7a2" stroke-width="1.2"/>
+      <g font-family="Segoe UI, sans-serif" font-weight="700" font-size="8" text-anchor="middle">
+        <circle cx="36" cy="56" r="8" fill="#0d1612" stroke="#e5a575" stroke-width="1.4"/><text x="36" y="59" fill="#e5a575">L</text>
+        <circle cx="88" cy="56" r="8" fill="#0d1612" stroke="#a9d58e" stroke-width="1.4"/><text x="88" y="59" fill="#a9d58e">R</text>
+        <circle cx="140" cy="56" r="8" fill="#0d1612" stroke="#91c8e5" stroke-width="1.4"/><text x="140" y="59" fill="#91c8e5">X</text>
+        <circle cx="192" cy="56" r="8" fill="#0d1612" stroke="#d5b0e6" stroke-width="1.4"/><text x="192" y="59" fill="#d5b0e6">Y</text>
+        <circle cx="244" cy="56" r="8" fill="#0d1612" stroke="#f1d68b" stroke-width="1.4"/><text x="244" y="59" fill="#f1d68b">A</text>
+      </g>
+      <g transform="translate(126 18) rotate(45)"><rect x="-4" y="-4" width="8" height="8" fill="#91c8e5" stroke="#0d1612" stroke-width="1"/></g>
+      <g transform="translate(160 30) rotate(45)"><rect x="-5" y="-5" width="10" height="10" fill="#d5b0e6" stroke="#0d1612" stroke-width="1"/></g>
+      <g transform="translate(103 38) rotate(45)"><rect x="-5.5" y="-5.5" width="11" height="11" fill="#a9d58e" stroke="#0d1612" stroke-width="1"/></g>
+    </svg>
+    <div class="bottom">Un minijuego rítmico de cinco notas · <strong>L · R · X · Y · A</strong><br>Versión 3 · navegador, mando y placa ESP32 por USB o Bluetooth</div>
+  </div>
+</section>
+
+
+<!-- ============================ 2. BIENVENIDA ============================ -->
+<section class="page">
+  <p class="kicker">Antes de partir</p>
+  <h2>Bienvenido al sendero</h2>
+  <hr class="rule">
+  <p class="lead">Las notas nacen como gemas junto al héroe y viajan por cinco carriles hasta una <strong>línea dorada</strong>. Tócalas justo cuando lleguen a su círculo. Cada gema es una nota real de la canción: si aciertas, la melodía suena entera.</p>
+  <figure>
+    <img class="shot" src="img/partida.png" alt="Partida de la Canción de Saria con una estela mantenida">
+    <figcaption>La Canción de Saria en el Bosque Kokiri: cada canción tiene su propio escenario.</figcaption>
+  </figure>
+  <h3>La partida en cuatro pasos</h3>
+  <div class="steps">
+    <div><span class="n">1</span><b>Elige</b>una melodía y su dificultad.</div>
+    <div><span class="n">2</span><b>Escucha</b>la cuenta atrás: 3, 2, 1… ¡Ya!</div>
+    <div><span class="n">3</span><b>Toca</b>cada gema cuando llegue a su círculo.</div>
+    <div><span class="n">4</span><b>Mantén</b>las gemas con cinta hasta el final.</div>
+  </div>
+  <div class="folio">2</div>
+</section>
+
+<!-- ============================ 3. ELIGE TU VIAJE ============================ -->
+<section class="page">
+  <p class="kicker">Primeros pasos</p>
+  <h2>Elige tu viaje</h2>
+  <hr class="rule">
+  <div class="cols" style="grid-template-columns: 1fr 66mm; align-items: start">
+    <ol class="howto">
+      <li><b>Abre la página</b>Haz doble clic en <strong>index.html</strong> y ábrela en <strong>Edge</strong> o <strong>Chrome</strong>.</li>
+      <li><b>Entra en el Sendero</b>Pulsa <strong>Sendero</strong> en la barra superior.</li>
+      <li><b>Conecta tus mandos (opcional)</b>En <strong>Conectar por</strong> elige <strong>USB</strong> o <strong>Bluetooth</strong> para la ocarina. Para un mando de consola, abre su botón en la barra y pulsa <strong>Detectar mando</strong>.</li>
+      <li><b>Elige y comienza</b>Toca una tarjeta de la biblioteca. Su ficha muestra el tempo, las gemas, las estelas, tu récord y la frase de la canción. Pulsa <strong>▶ Comenzar viaje</strong>.</li>
+    </ol>
+    <figure>
+      <img class="shot" src="img/ficha.png" alt="Ficha de la Canción de Saria">
+      <figcaption>La ficha de la melodía.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Tres dificultades</h3>
+  <table>
+    <tr><th>Dificultad</th><th>Qué tocas</th><th>Estelas</th></tr>
+    <tr><td><strong>Aprendiz</strong></td><td>Solo las notas principales, con calma</td><td>Notas de 2 pulsos o más</td></tr>
+    <tr><td><strong>Viajero</strong></td><td>Casi toda la melodía</td><td>Notas de 1,5 pulsos o más</td></tr>
+    <tr><td><strong>Héroe</strong></td><td>La melodía completa, también las carrerillas</td><td>Notas de 1,5 pulsos o más</td></tr>
+  </table>
+  <div class="tip"><b>Modo práctica</b>Suena una melodía guía suave y ves si vas pronto o tarde, pero no se suman puntos ni se guardan récords.</div>
+  <div class="folio">3</div>
+</section>
+
+<!-- ============================ 4. CONTROLES ============================ -->
+<section class="page">
+  <p class="kicker">Cómo se toca</p>
+  <h2>Controles y gemas</h2>
+  <hr class="rule">
+  <p class="lead">Cada carril es una nota de la ocarina. Teclado, pantalla, mando y placa funcionan a la vez.</p>
+  <table class="center">
+    <tr><th>Carril</th><th>Teclado</th><th>Xbox</th><th>PlayStation</th><th>Switch</th><th>Placa</th></tr>
+    <tr><td><span class="lane" style="border-color:var(--L);color:var(--L)">L</span> Re</td><td><span class="key">A</span></td><td><span class="key pad">LB</span></td><td><span class="key pad">L1</span></td><td><span class="key pad">L</span></td><td>GPIO 27</td></tr>
+    <tr><td><span class="lane" style="border-color:var(--R);color:var(--R)">R</span> Fa</td><td><span class="key">S</span></td><td><span class="key pad">RB</span></td><td><span class="key pad">R1</span></td><td><span class="key pad">R</span></td><td>GPIO 26</td></tr>
+    <tr><td><span class="lane" style="border-color:var(--X);color:var(--X)">X</span> La</td><td><span class="key">D</span></td><td><span class="key pad">Y</span></td><td><span class="key pad shape">△</span></td><td><span class="key pad">X</span></td><td>GPIO 25</td></tr>
+    <tr><td><span class="lane" style="border-color:var(--Y);color:var(--Y)">Y</span> Si</td><td><span class="key">F</span></td><td><span class="key pad">X</span></td><td><span class="key pad shape">☐</span></td><td><span class="key pad">Y</span></td><td>GPIO 33</td></tr>
+    <tr><td><span class="lane" style="border-color:var(--A);color:var(--A)">A</span> Re agudo</td><td><span class="key">G</span></td><td><span class="key pad">B</span></td><td><span class="key pad shape">○</span></td><td><span class="key pad">A</span></td><td>GPIO 32</td></tr>
+  </table>
+  <p style="margin-top:3mm; font-size:9pt; color:var(--muted)">Teclas de serie. En <strong>⌨</strong> puedes elegir también D F · J K L, L R X Y A o A ↓ → ← ↑. En el mando, «Personalizada» permite asignar otros botones.</p>
+
+  <h3>Dos tipos de gema</h3>
+  <div class="gems">
+    <div class="gem-card">
+      <svg viewBox="0 0 60 70" aria-hidden="true"><line x1="4" y1="56" x2="56" y2="56" stroke="#e0b43f" stroke-width="1.6"/><circle cx="30" cy="56" r="10" fill="#fffaf0" stroke="#7fb862" stroke-width="2"/><g transform="translate(30 34) rotate(45)"><rect x="-9" y="-9" width="18" height="18" fill="#a9d58e" stroke="#1b2420" stroke-width="2"/></g></svg>
+      <div><b>Gema normal</b>Pulsa una vez cuando toque su círculo.</div>
+    </div>
+    <div class="gem-card">
+      <svg viewBox="0 0 60 70" aria-hidden="true"><line x1="4" y1="56" x2="56" y2="56" stroke="#e0b43f" stroke-width="1.6"/><rect x="25" y="6" width="10" height="44" rx="5" fill="#a9d58e" opacity=".55"/><circle cx="30" cy="56" r="10" fill="#fffaf0" stroke="#7fb862" stroke-width="2"/><g transform="translate(30 44) rotate(45)"><rect x="-10" y="-10" width="20" height="20" fill="#fff" stroke="#1b2420" stroke-width="1.5"/><rect x="-7" y="-7" width="14" height="14" fill="#a9d58e" stroke="#1b2420" stroke-width="1.5"/></g></svg>
+      <div><b>Gema con estela</b>Tiene marco blanco y cinta. Púlsala y <strong>mantén</strong> hasta que la cinta termine.</div>
+    </div>
+  </div>
+
+  <h3>Atajos</h3>
+  <table>
+    <tr><td style="width:62mm"><span class="key">Esc</span> o <span class="key">P</span> · <span class="key pad">Start</span> en el mando</td><td>Pausar y continuar. Al seguir suena una cuenta de 3 pulsos.</td></tr>
+    <tr><td><span class="key pad">Start</span> en la biblioteca</td><td>Comenzar el viaje (o repetirlo al terminar).</td></tr>
+    <tr><td><span class="key pad">Select</span></td><td>Volver a la biblioteca.</td></tr>
+  </table>
+  <p style="margin-top:2mm; font-size:9pt; color:var(--muted)">Start es <span class="key pad">Menu</span>, <span class="key pad">Options</span> o <span class="key pad">+</span>; Select es <span class="key pad">View</span>, <span class="key pad">Create</span> o <span class="key pad">−</span>, según el mando.</p>
+  <div class="folio">4</div>
+</section>
+
+<!-- ============================ 5. PUNTOS Y RESULTADO ============================ -->
+<section class="page">
+  <p class="kicker">La recompensa</p>
+  <h2>Puntos y resultado</h2>
+  <hr class="rule">
+  <p class="lead">Cada pulsación se valora según lo cerca que estuvo del momento exacto.</p>
+  <div class="grades">
+    <div class="grade perfect"><div class="g">¡Perfecto!</div><div class="p">1000</div><div class="w">hasta ±50 ms</div></div>
+    <div class="grade great"><div class="g">¡Muy bien!</div><div class="p">650</div><div class="w">hasta ±100 ms</div></div>
+    <div class="grade good"><div class="g">A tiempo</div><div class="p">300</div><div class="w">hasta ±160 ms</div></div>
+    <div class="grade miss"><div class="g">Fallo</div><div class="p">0</div><div class="w">la gema pasa de largo</div></div>
+  </div>
+  <div class="formula">puntos de una nota = <em>valoración</em> + 12 × <em>combo</em> <span style="opacity:.7">(combo contado hasta 50)</span></div>
+  <ul class="facts">
+    <li>Completar una <strong>estela</strong> suma <strong>+500</strong>. Si la sueltas antes de tiempo se rompe y el combo vuelve a cero.</li>
+    <li>Pulsar sin gema <strong>no penaliza</strong>: solo suena tu nota.</li>
+    <li>Tu mejor puntuación de cada melodía y dificultad se guarda como <strong>récord</strong> en el navegador.</li>
+  </ul>
+  <div class="cols" style="grid-template-columns: 1fr 64mm; margin-top: 7mm; align-items: center">
+    <figure>
+      <img class="shot" src="img/resultado.png" alt="Pantalla de resultado del Preludio de la Luz">
+      <figcaption>Al terminar: puntos, precisión, combo y récord.</figcaption>
+    </figure>
+    <table>
+      <tr><th>Precisión</th><th>Título</th></tr>
+      <tr><td>95 % o más</td><td><strong>¡Legendario!</strong></td></tr>
+      <tr><td>85 % o más</td><td><strong>¡Gran viaje!</strong></td></tr>
+      <tr><td>65 % o más</td><td><strong>¡Bien tocado!</strong></td></tr>
+      <tr><td>menos</td><td>Sigue practicando</td></tr>
+    </table>
+  </div>
+  <div class="folio">5</div>
+</section>
+
+<!-- ============================ 6. CONTRAPORTADA ============================ -->
+<section class="page back">
+  <p class="kicker" style="color:var(--gold-light)">El repertorio</p>
+  <h2>Trece melodías, trece escenarios</h2>
+  <hr class="rule">
+  <div class="songs">
+    <div>Nana de Zelda <span>Castillo de Hyrule</span></div>
+    <div>Minueto del Bosque <span>Templo del Bosque</span></div>
+    <div>Canción de Epona <span>Rancho Lon Lon</span></div>
+    <div>Bolero del Fuego <span>Montaña de la Muerte</span></div>
+    <div>Canción de Saria <span>Bosque Kokiri</span></div>
+    <div>Serenata del Agua <span>Templo del Agua</span></div>
+    <div>Canción del Sol <span>de la noche al día</span></div>
+    <div>Nocturno de las Sombras <span>Templo de las Sombras</span></div>
+    <div>Canción de las Tormentas <span>Molino de Kakariko</span></div>
+    <div>Réquiem del Espíritu <span>Desierto del Coloso</span></div>
+    <div>Canción del Tiempo <span>Templo del Tiempo</span></div>
+    <div>Preludio de la Luz <span>Cámara de los Sabios</span></div>
+    <div>Canción de la Curación <span>aurora y corazones</span></div>
+    <div>&nbsp;<span>&nbsp;</span></div>
+  </div>
+  <p style="margin-top:3mm; font-size:9.4pt">En el Bolero el héroe viste la <strong>túnica Goron</strong>, y en la Serenata, la <strong>túnica Zora</strong>.</p>
+
+  <h3>Consejos del sabio</h3>
+  <div class="cols" style="gap:5mm">
+    <div class="tip"><b>Mira la línea</b>Fija la vista un poco por encima de la línea dorada: verás llegar las gemas a tiempo.</div>
+    <div class="tip"><b>El combo vale más</b>Un «A tiempo» que no rompe la racha suma más que arriesgarse.</div>
+  </div>
+
+  <h3>Si algo falla</h3>
+  <table>
+    <tr><td style="width:54mm"><strong>Siempre sale «Tarde»</strong></td><td>En «Ajustes de sonido y sincronía», sube el ajuste de sincronía (p. ej. +40 ms).</td></tr>
+    <tr><td><strong>No se conecta la placa</strong></td><td>Usa Edge o Chrome, cierra el monitor serie de Arduino y comprueba que la placa no está conectada a otro equipo.</td></tr>
+    <tr><td><strong>No se detecta el mando</strong></td><td>Con la pestaña activa, pulsa y suelta un botón. Si es un Joy-Con suelto, usa «Personalizada».</td></tr>
+  </table>
+  <div style="position:absolute; left:0; right:0; bottom:22mm; text-align:center">
+    <div id="back-hero" style="display:inline-block"></div>
+    <p style="font: italic 12pt Georgia, serif; color:#e3d3a4; margin-top:2mm">«Que la melodía te guíe por el sendero.»</p>
+  </div>
+  <div class="folio">6</div>
+</section>
+
+<script>
+// Héroe en pixel art: copia del bloque hero-sprite.js de sendero.js.
+(() => {
+  'use strict';
+  const Ocarina = window.Ocarina || (window.Ocarina = {});
+
+/*
+ * Héroe en pixel art (32 × 40) dibujado como SVG en línea: sin imágenes
+ * remotas ni dependencias. Cada carácter del mapa es un píxel; el punto
+ * es transparente. Para retocarlo, edita HERO_PIXELS manteniendo 32 columnas.
+ *
+ * Tiene dos fotogramas: reposo (ojos abiertos) y "tocando" (ojos cerrados),
+ * que se alternan con la clase CSS `.performing` del contenedor.
+ *
+ * Túnicas: como en Ocarina of Time, la Goron es roja (resiste el calor) y la
+ * Zora azul (permite respirar bajo el agua). Cambian a la vez la túnica y el
+ * gorro, que son de la misma tela.
+ */
+const PALETTE = {
+  K: '#17211a', // contorno
+  G: '#4a9a3f', g: '#2f6b33', h: '#86c95e', // gorro y túnica
+  Y: '#f0c95a', y: '#c39a35',               // pelo
+  S: '#f4cf9c', s: '#d9a170', R: '#ec9c80', // piel, sombra y mejillas
+  W: '#fffbe8', E: '#2b4f93',               // ojos
+  O: '#5f8fd6', o: '#b8d6ff', Q: '#3a5c9c', // ocarina
+  U: '#ece3c6', u: '#c4b892',               // camisa y mallas
+  B: '#7a5230', b: '#edc47a',               // cinturón y hebilla
+  T: '#8a5a34',                             // botas
+};
+
+/** Colores de la túnica y el gorro (G, g, h) según el traje. */
+const TUNICS = {
+  kokiri: { label: 'Túnica Kokiri' },
+  goron: { label: 'Túnica Goron', G: '#c8402e', g: '#83221a', h: '#f07a5a' },
+  zora: { label: 'Túnica Zora', G: '#3c70d0', g: '#22408c', h: '#80b2f2' },
+};
+const HERO_PIXELS = [
+  '...................KK...........',
+  '................KKKGGK..........',
+  '............KKKKGGGGGK..........',
+  '..........KKGGGGGGGGKK..........',
+  '.........KGGhhGGGGGGGGK.........',
+  '........KGGhhGGGGGGGGGGK........',
+  '........KGhhGGGGGGGGGGGK........',
+  '.......KGGhGGGGGGGGGGGGGK.......',
+  '.......KGGGGGGGGGGGGGGGGK.......',
+  '......KgGGGGGGGGGGGGGGGGgK......',
+  '......KYYYYYYYYYYYYYYYYYYK......',
+  '.K...KYYyYYYYyYYYYyYYYYyYYK...K.',
+  '.KK..KYyyYYyyYYyyYYyyYYyyYK..KK.',
+  '.KSK.KYySyYySyySSyySyYySyYK.KSK.',
+  '..KSKKYySSySSSSSSSSSSySSyYKKSK..',
+  '..KsSSSYSSSSSSSSSSSSSSSSYSSSsK..',
+  '...KsSSYSSKKKSSSSSSKKKSSYSSsK...',
+  '....KKSYSSWEESSSSSSEEWSSYSKK....',
+  '.....KsYSSWEESSSSSSEEWSSYsK.....',
+  '.....KsYSRRSSSSSSSSSSRRSYsK.....',
+  '......KsSSSSSSSSSSSSSSSSsK......',
+  '.......KKsSSSKKOOKKSSSsKK.......',
+  '.....KKSKKKKKOOOOOOKKKKKSKK.....',
+  '....KGKSSSSOOooOOOOOOSSSSKGK....',
+  '....KGGKSSSSQQQQQQQQSSSSKGGK....',
+  '...KGGGGKKKKKKKKKKKKKKKKGGGGK...',
+  '...KgGGGGGGGKUUGGUUKGGGGGGGgK...',
+  '....KgGGGGGGGKUGGUKGGGGGGGgK....',
+  '.....KKgGGGGGGKGGKGGGGGGgKK.....',
+  '......KgGGGGGGGGGGGGGGGGgK......',
+  '......KBBBBBBBbbbbBBBBBBBK......',
+  '......KGGGGGGGGGGGGGGGGGGK......',
+  '.....KGGGGGGGGGGGGGGGGGGGGK.....',
+  '.....KgGGGGgGGGGGGGGgGGGGgK.....',
+  '....KggGGGgGGGGGGGGGGgGGGggK....',
+  '....KKKKUUUUKK....KKUUUUKKKK....',
+  '........KUUuK......KuUUK........',
+  '........KTTTK......KTTTK........',
+  '.......KTTTTK......KTTTTK.......',
+  '.......KKKKKK......KKKKKK.......',
+];
+
+/** Ojos cerrados (fotograma "tocando"): filas 16–18, columnas 10–12 y 19–21. */
+const CLOSED_EYES = ['SKS', 'KSK', 'SSS'];
+
+/** Convierte filas de caracteres en un trazado SVG por color (rectángulos por tramos). */
+function pathsFor(rows, originX = 0, originY = 0, tunic = null) {
+  const byColor = new Map();
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const char = row[x];
+      let end = x + 1;
+      while (end < row.length && row[end] === char) end += 1;
+      if (char !== '.') {
+        const d = `M${originX + x} ${originY + y}h${end - x}v1h${x - end}z`;
+        const color = (tunic && tunic[char]) || PALETTE[char];
+        byColor.set(color, (byColor.get(color) || '') + d);
+      }
+      x = end;
+    }
+  });
+  return [...byColor].map(([color, d]) => `<path fill="${color}" d="${d}"/>`).join('');
+}
+
+/** Crea el SVG del héroe. Es decorativo: el texto alternativo lo da el contenedor. */
+function createHeroSvg(tunicId = 'kokiri') {
+  const tunic = TUNICS[tunicId] && tunicId !== 'kokiri' ? TUNICS[tunicId] : null;
+  const closedRows = CLOSED_EYES.map((pattern) => `${pattern}......${pattern}`);
+  const template = document.createElement('template');
+  template.innerHTML = `
+    <svg class="pixel-hero" viewBox="0 0 32 40" width="32" height="40" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+      <g class="hero-body">${pathsFor(HERO_PIXELS, 0, 0, tunic)}</g>
+      <g class="hero-eyes-closed">${pathsFor(closedRows, 10, 16)}</g>
+    </svg>`;
+  return template.content.firstElementChild;
+}
+
+/** Sustituye el contenido de `container` por el héroe con la túnica indicada. */
+function mountHero(container, tunicId = 'kokiri') {
+  if (container.dataset.tunic === tunicId) return;
+  container.dataset.tunic = tunicId;
+  container.replaceChildren(createHeroSvg(tunicId));
+}
+
+  Ocarina.heroSprite = { TUNICS, createHeroSvg, mountHero };
+})();
+</script>
+<script>
+  const { createHeroSvg } = window.Ocarina.heroSprite;
+  // Héroe en la portada y en la contraportada.
+  document.getElementById('cover-hero').append(createHeroSvg());
+  const small = createHeroSvg();
+  small.style.width = '18mm';
+  small.style.height = 'auto';
+  small.style.imageRendering = 'pixelated';
+  document.getElementById('back-hero').append(small);
+  // Estrellas de la portada (semilla fija para que el PDF sea reproducible).
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sky = document.getElementById('cover-stars');
+  for (let i = 0; i < 90; i += 1) {
+    const star = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const size = random() < 0.15 ? 0.9 : 0.5;
+    star.setAttribute('x', (random() * 210).toFixed(1));
+    star.setAttribute('y', (random() * 297).toFixed(1));
+    star.setAttribute('width', size);
+    star.setAttribute('height', size);
+    star.setAttribute('fill', '#ffeab2');
+    star.setAttribute('opacity', (0.25 + random() * 0.6).toFixed(2));
+    sky.append(star);
+  }
+  document.body.dataset.ready = 'true';
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ocarina of Things · Guía de uso y montaje</title>
+<!--
+  Fuente de docs/Ocarina_of_Things_Guia.pdf. Para regenerar el PDF, abre este
+  archivo en Edge o Chrome e imprímelo en A4, sin márgenes y con «Gráficos de fondo».
+-->
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1d2b26;
+    --muted: #5b6862;
+    --green: #17302a;
+    --green-2: #22413a;
+    --gold: #c99a3e;
+    --gold-soft: #edc47a;
+    --line: #dfe5e1;
+    --mint: #eef3ef;
+    --cream: #faf3e6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    color: var(--ink);
+    font: 9.7pt/1.45 "Segoe UI", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #8a948f;
+  }
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto;
+    padding: 13mm 16mm 20mm;
+    overflow: hidden;
+    background: #fff;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  @media screen { .page { margin: 8mm auto; box-shadow: 0 4mm 12mm #0005; } }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0; color: var(--green); }
+  h2 { font-size: 28pt; line-height: 1.1; letter-spacing: -.01em; margin-bottom: 1.5mm; }
+  h3 { font-size: 15pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2mm; }
+  strong { font-weight: 700; }
+  .kicker { margin-bottom: 2mm; color: #9a7126; font-size: 8.2pt; font-weight: 700; letter-spacing: .16em; }
+  .lead { color: #34423d; font-size: 10.2pt; }
+
+  /* Cabecera de la portada */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 7.5mm 10mm 7mm;
+    border-radius: 5mm;
+    color: #fffae9;
+    background:
+      radial-gradient(1px 1px at 72% 22%, #fff9 50%, transparent 51%),
+      radial-gradient(1px 1px at 86% 64%, #fff7 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 60% 80%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(ellipse at 95% 0%, #2f5146 0, transparent 60%),
+      linear-gradient(150deg, #1b3730, #10201c);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: 9mm;
+    top: 8mm;
+    width: 30mm;
+    aspect-ratio: 1.15;
+    background: linear-gradient(#f6d996, #d8a64f);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 25% 50%, 50% 100%, 75% 50%, 25% 50%);
+    opacity: .9;
+  }
+  .hero .kicker { color: var(--gold-soft); }
+  .hero .kicker::before { content: "◆ "; }
+  .hero h1 { color: #fffae9; font-size: 36pt; line-height: 1.05; margin: .5mm 0 1.5mm; }
+  .hero p { max-width: 128mm; color: #dfe7e1; }
+  .hero a { display: inline-block; margin-top: 3mm; color: var(--gold-soft); font-weight: 700; text-decoration: none; border-bottom: 1px solid #edc47a88; }
+
+  /* Pasos numerados */
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { position: relative; padding: 0 0 0 10mm; margin-bottom: 2.4mm; counter-increment: step; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -.2mm;
+    width: 7mm; height: 7mm; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--mint); border: 1px solid #c9d6ce;
+    color: var(--green); font-weight: 700; font-size: 9pt;
+  }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid #d8c08a; border-radius: 99px; background: #fbf4e3; color: #5c4515; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; }
+  .defs td { padding: 1.9mm 2mm 1.9mm 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .defs td:first-child { width: 33mm; font-weight: 700; color: var(--green); }
+  .grid th { padding: 1.8mm 3mm; background: var(--green); color: #fff; font-size: 8.6pt; text-align: left; }
+  .grid th:first-child { border-radius: 2mm 0 0 0; }
+  .grid th:last-child { border-radius: 0 2mm 0 0; }
+  .grid td { padding: 1.5mm 3mm; border-bottom: 1px solid var(--line); }
+  .grid tr:nth-child(even) td { background: #f4f7f5; }
+  .grid td:first-child { font-weight: 700; }
+  .swatch { display: inline-block; width: 3.3mm; height: 3.3mm; margin-right: 1.8mm; border: 1px solid #0003; border-radius: 50%; vertical-align: -.5mm; }
+  .note { color: var(--muted); font-size: 9pt; margin-top: 2mm; }
+
+  /* Recuadros */
+  .box { margin-top: 4mm; padding: 3.8mm 5mm; border-radius: 4mm; background: var(--cream); border: 1px solid #efe1c2; }
+  .box h4 { margin: 0 0 1.4mm; font-size: 10.5pt; color: var(--green); }
+  .box p { margin: 0 0 1mm; }
+  .box small { font-size: 8.8pt; color: #4b5650; }
+  .box.mint { background: var(--mint); border-color: #d6e2da; }
+  .new { display: inline-block; margin-left: 1.5mm; padding: 0 1.6mm; border-radius: 99px; background: #e4f2e6; color: #2c6a3d; font-size: 7.6pt; font-weight: 700; letter-spacing: .04em; vertical-align: 1px; }
+
+  code, .code { font-family: Consolas, "Cascadia Mono", monospace; }
+  .code { margin: 1.5mm 0 2mm; padding: 2.6mm 5mm; border-radius: 3mm; background: #f1f4f2; border: 1px solid var(--line); font-size: 9.6pt; }
+
+  /* Esquema de cableado */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .pair .grid td, .pair .grid th { padding-left: 2.4mm; padding-right: 2.4mm; white-space: nowrap; font-size: 9.2pt; }
+  .pair .grid td:last-child, .pair .grid th:last-child { text-align: right; }
+  .wiring { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7mm; margin-top: 3mm; padding: 5mm 6mm; border-radius: 4mm; background: var(--mint); border: 1px solid #d6e2da; }
+  .wiring h4 { margin: 0 0 1mm; font-size: 9.6pt; color: var(--green); }
+  .wiring .cap { margin: 0 0 3mm; color: var(--muted); font-size: 8.3pt; }
+  .wiring svg { display: block; width: 100%; height: auto; }
+  .wiring .right { padding-left: 6mm; border-left: 1px solid #c9d6ce; }
+
+  /* Pie */
+  .foot {
+    position: absolute; left: 17mm; right: 17mm; bottom: 10mm;
+    display: flex; gap: 6mm; align-items: baseline;
+    padding-top: 3mm; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 8.4pt;
+  }
+  .foot b { color: var(--green); letter-spacing: .08em; }
+  .foot .n { margin-left: auto; color: var(--green); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============================ 1. PUESTA EN MARCHA ============================ -->
+<section class="page">
+  <header class="hero">
+    <p class="kicker">GUÍA DE USO Y MONTAJE</p>
+    <h1>Ocarina of Things</h1>
+    <p>Ocarina física con ESP32 y una web para tocar, componer y jugar con melodías de Hyrule y Términa.</p>
+    <a href="https://ocarina-of-things.netlify.app/">https://ocarina-of-things.netlify.app/</a>
+  </header>
+
+  <h3>Cómo probarla en el aula</h3>
+  <p>Configuración probada en Windows con <strong>Microsoft Edge</strong>, la web de <strong>Netlify</strong>, la ESP32 y un mando conectados por USB.</p>
+  <ol class="steps">
+    <li>Conecta la ESP32 con un cable USB de datos. Conecta el mando por separado y cierra el monitor serie de Arduino si está abierto.</li>
+    <li>Abre la web en Edge y, en la barra superior, pulsa <span class="ui">Conectar por · USB</span>. Selecciona el puerto del CH340. En el equipo de prueba era <strong>COM5</strong> y puede variar en otro PC.</li>
+    <li>Abre el botón del <strong>mando</strong> de la barra superior, pulsa <span class="ui">Detectar mando</span> y, con la pestaña activa, pulsa y suelta un botón. El punto del icono se pone verde. La distribución <strong>Ocarina 3DS</strong> sirve para mandos de Xbox, PlayStation y Switch; con otro mando, elige <strong>Personalizada</strong> y pulsa <span class="ui">Asignar botones</span>.</li>
+    <li>Para probar el buzzer jugando, ve a <strong>Sendero → Ajustes de sonido y sincronía → Sonido de tus notas</strong> y elige <strong>Buzzer de la placa (requiere USB o Bluetooth)</strong>. El acompañamiento suena en el navegador.</li>
+  </ol>
+
+  <h3>Qué se puede hacer</h3>
+  <table class="defs">
+    <tr><td>Música</td><td>Escucha las partituras del catálogo o toca sus frases para que la web las reconozca. Activa <strong>Modo completamente libre</strong> para improvisar. Las notas suenan mientras mantienes el botón.</td></tr>
+    <tr><td>Pierre</td><td>Compón una melodía de 6 a 12 notas. Mantén pulsada una nota para alargarla: Pierre guarda la duración de cada una.<span class="new">NUEVO</span> Hay cuatro espacios de guardado en el navegador.</td></tr>
+    <tr><td>Sendero</td><td>Sigue las gemas en cinco carriles por las 13 canciones, cada una con su escenario. Elige Aprendiz, Viajero o Héroe. Hay pausa y notas sostenidas. Practica con melodía guía y sin puntuación ni récord.</td></tr>
+    <tr><td>Modo autónomo</td><td>Sin conectar la web, los cinco pulsadores tocan notas mientras los mantienes. Si la placa reconoce una frase, reproduce una fanfarria y la canción con su color RGB.</td></tr>
+  </table>
+
+  <div class="box">
+    <h4>Otras formas de tocar</h4>
+    <p>Usa el teclado, los botones en pantalla, el mando o los pulsadores de la placa. Con <span class="ui">Conectar por · Bluetooth</span>, elige <strong>Ocarina Web BLE</strong>. También puedes usar la web con el audio del navegador y sin placa. Pierre y los récords se guardan en el navegador.</p>
+    <small>En Música, toca la <strong>Canción de la Curación</strong> fuera del modo libre para abrir el desafío de Skull Kid.</small>
+  </div>
+
+  <footer class="foot"><b>OCARINA OF THINGS</b><span>Puesta en marcha</span><span class="n">1 / 3</span></footer>
+</section>
+
+<!-- ============================ 2. HARDWARE ============================ -->
+<section class="page">
+  <p class="kicker">HARDWARE</p>
+  <h2>Montaje y conexiones</h2>
+  <p class="lead">ESP32-WROVER, protoboard, cinco pulsadores, cinco LED de nota, un buzzer pasivo, un LED RGB de ánodo común, resistencias y cables.</p>
+
+  <h3>Pines y controles</h3>
+  <table class="grid">
+    <tr><th>Carril</th><th>Nota</th><th>Hz</th><th>Pulsador</th><th>LED</th><th>Teclado*</th><th>Xbox</th><th>PS</th><th>Switch</th></tr>
+    <tr><td>L</td><td>Re</td><td>294</td><td>GPIO 27</td><td>GPIO 14</td><td>A</td><td>LB</td><td>L1</td><td>L</td></tr>
+    <tr><td>R</td><td>Fa</td><td>349</td><td>GPIO 26</td><td>GPIO 12</td><td>S</td><td>RB</td><td>R1</td><td>R</td></tr>
+    <tr><td>X</td><td>La</td><td>440</td><td>GPIO 25</td><td>GPIO 15</td><td>D</td><td>Y</td><td>△</td><td>X</td></tr>
+    <tr><td>Y</td><td>Si</td><td>494</td><td>GPIO 33</td><td>GPIO 2</td><td>F</td><td>X</td><td>☐</td><td>Y</td></tr>
+    <tr><td>A</td><td>Re agudo</td><td>587</td><td>GPIO 32</td><td>GPIO 0</td><td>G</td><td>B</td><td>○</td><td>A</td></tr>
+  </table>
+  <p class="note">* El selector <strong>⌨</strong> de la barra ofrece <strong>ASDFG</strong>, <strong>DF · JKL</strong>, <strong>LRXYA</strong> y el esquema N64 <strong>A ↓ → ← ↑</strong>, en el orden de la tabla. En el Sendero, Start del mando comienza o pausa y Select vuelve a la biblioteca.</p>
+
+  <h3>Esquema de cableado</h3>
+  <p>El esquema muestra una rama de pulsador y una de LED. Repite ambas por cada nota con los GPIO de la tabla. Todas las conexiones a GND comparten la masa de la ESP32.</p>
+
+  <div class="wiring">
+    <div>
+      <h4>Pulsador · una rama por nota</h4>
+      <svg viewBox="0 0 300 34" font-family="Consolas, monospace" font-size="10" fill="#2c3934">
+        <text x="0" y="20">GPIO entrada</text>
+        <path d="M78 17H128M128 17l28-10M160 17H232" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+        <circle cx="128" cy="17" r="2.2" fill="#2c3934"/><circle cx="160" cy="17" r="2.2" fill="#2c3934"/>
+        <text x="240" y="20">GND</text>
+      </svg>
+      <p class="cap">INPUT_PULLUP · pulsado = LOW</p>
+
+      <h4>LED · una rama por nota</h4>
+      <svg viewBox="0 0 300 46" font-family="Consolas, monospace" font-size="10" fill="#2c3934">
+        <text x="0" y="20">GPIO LED</text>
+        <path d="M56 17H76l4-6 6 12 6-12 6 12 6-12 6 12 4-6H140" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+        <path d="M140 17H150M150 9v16l14-8zM164 9v16M164 17H232" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+        <path d="M150 9v16l14-8z" fill="#2c3934"/>
+        <path d="M156 4l5-5M162 5l5-5" stroke="#2c3934" stroke-width="1"/>
+        <text x="240" y="20">GND</text>
+        <text x="80" y="40" font-family="Segoe UI, sans-serif" fill="#5b6862">220 Ω</text>
+        <text x="140" y="40" font-family="Segoe UI, sans-serif" fill="#5b6862">Ánodo → cátodo</text>
+      </svg>
+
+      <h4 style="margin-top:3mm">Buzzer pasivo</h4>
+      <svg viewBox="0 0 300 34" font-family="Consolas, monospace" font-size="10" fill="#2c3934">
+        <text x="0" y="20">GPIO 13</text>
+        <path d="M50 17H112M194 17H232" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+        <rect x="112" y="6" width="82" height="22" rx="4" fill="#fff" stroke="#b9c7bf"/>
+        <text x="153" y="21" text-anchor="middle" font-family="Segoe UI, sans-serif">+  Buzzer  −</text>
+        <text x="240" y="20">GND</text>
+      </svg>
+    </div>
+    <div class="right">
+      <h4>RGB · ánodo común</h4>
+      <svg viewBox="0 0 300 220" font-family="Consolas, monospace" font-size="10" fill="#2c3934">
+        <text x="220" y="18">3,3 V</text>
+        <path d="M236 26V190" stroke="#2c3934" stroke-width="1.3"/>
+        <g>
+          <text x="0" y="64">GPIO 18</text>
+          <path d="M48 60H66l4-6 6 12 6-12 6 12 6-12 6 12 4-6H160M160 52v16M160 60l14-8v16zM174 60H236" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+          <path d="M174 52v16l-14-8z" fill="#b3302a"/>
+          <text x="72" y="82" font-family="Segoe UI, sans-serif" fill="#5b6862">220 Ω</text>
+          <circle cx="236" cy="60" r="2.2" fill="#2c3934"/><text x="246" y="64" fill="#b3302a" font-weight="700" font-family="Segoe UI, sans-serif">R</text>
+        </g>
+        <g transform="translate(0 56)">
+          <text x="0" y="64">GPIO 19</text>
+          <path d="M48 60H66l4-6 6 12 6-12 6 12 6-12 6 12 4-6H160M160 52v16M160 60l14-8v16zM174 60H236" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+          <path d="M174 52v16l-14-8z" fill="#2f8a3e"/>
+          <text x="72" y="82" font-family="Segoe UI, sans-serif" fill="#5b6862">220 Ω</text>
+          <circle cx="236" cy="60" r="2.2" fill="#2c3934"/><text x="246" y="64" fill="#2f8a3e" font-weight="700" font-family="Segoe UI, sans-serif">G</text>
+        </g>
+        <g transform="translate(0 112)">
+          <text x="0" y="64">GPIO 23</text>
+          <path d="M48 60H66l4-6 6 12 6-12 6 12 6-12 6 12 4-6H160M160 52v16M160 60l14-8v16zM174 60H236" stroke="#2c3934" stroke-width="1.3" fill="none"/>
+          <path d="M174 52v16l-14-8z" fill="#2c55b0"/>
+          <text x="72" y="82" font-family="Segoe UI, sans-serif" fill="#5b6862">220 Ω</text>
+          <circle cx="236" cy="60" r="2.2" fill="#2c3934"/><text x="246" y="64" fill="#2c55b0" font-weight="700" font-family="Segoe UI, sans-serif">B</text>
+        </g>
+        <text x="0" y="214" font-family="Segoe UI, sans-serif" fill="#5b6862">Común a 3,3 V · PWM invertido</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>Antes de alimentar la placa</h4>
+    <p>Comprueba el orden de las patas del RGB de tu modelo. Pon una resistencia en serie por cada LED de nota y por cada canal RGB. Los valores de 220 Ω se muestran como referencia de montaje.</p>
+  </div>
+
+  <footer class="foot"><b>OCARINA OF THINGS</b><span>Conexiones</span><span class="n">2 / 3</span></footer>
+</section>
+
+<!-- ============================ 3. SOFTWARE ============================ -->
+<section class="page">
+  <p class="kicker">SOFTWARE</p>
+  <h2>Firmware y repertorio</h2>
+  <p class="lead">La web lee el teclado, el mando o la placa. Cuando se usa el buzzer, la ESP32 genera los tonos, por USB serie o Bluetooth BLE.</p>
+
+  <h3>Preparar la ESP32</h3>
+  <p>En Arduino IDE, usa el paquete <strong>esp32 de Espressif 3.x</strong> y selecciona la placa que corresponda a tu ESP32-WROVER. Abre <strong>Ocarina_USB.ino</strong> (con <strong>partituras.h</strong> en la misma carpeta), elige el puerto y pulsa <strong>Subir</strong>. El sketch usa serie a <strong>115200 baudios</strong>. Deja un solo archivo <strong>.ino</strong> en esa carpeta.</p>
+  <p class="note">Si la placa tenía una versión anterior del sketch, vuelve a subirlo: esta versión mantiene la nota en el buzzer mientras el botón sigue pulsado.</p>
+  <p style="margin-top:3mm">La web publicada es estática. Para ejecutarla en local, conserva <strong>index.html</strong>, <strong>styles.css</strong> y <strong>sendero.js</strong> juntos, con la carpeta <strong>docs</strong> de las guías. Abre una terminal en esa carpeta y ejecuta este comando en Windows.</p>
+  <div class="code">py -m http.server 8000 --bind 127.0.0.1</div>
+  <p>Después abre <a href="http://localhost:8000">http://localhost:8000</a>. Para usar la versión publicada basta el enlace de la primera página.</p>
+
+  <h3>Colores de la placa y tempo del Sendero</h3>
+  <p>El RGB se enciende al reproducirse en la placa una partitura que el firmware reconoce. Las gemas del Sendero se generan a partir de las partituras de las melodías configuradas.</p>
+  <div class="pair">
+    <table class="grid">
+      <tr><th>Melodía</th><th>LED RGB</th><th>BPM</th></tr>
+      <tr><td>Nana de Zelda</td><td><span class="swatch" style="background:#ff419e"></span>Rosa</td><td>100</td></tr>
+      <tr><td>Canción de Epona</td><td><span class="swatch" style="background:#ff541e"></span>Coral</td><td>180</td></tr>
+      <tr><td>Canción de Saria</td><td><span class="swatch" style="background:#80ff00"></span>Verde lima</td><td>120</td></tr>
+      <tr><td>Canción del Sol</td><td><span class="swatch" style="background:#ffe100"></span>Amarillo</td><td>100</td></tr>
+      <tr><td>Canción de las Tormentas</td><td><span class="swatch" style="background:#00ffcd"></span>Turquesa</td><td>170</td></tr>
+      <tr><td>Canción del Tiempo</td><td><span class="swatch" style="background:#3e00ff"></span>Índigo</td><td>100</td></tr>
+      <tr><td>Minueto del Bosque</td><td><span class="swatch" style="background:#00dc19"></span>Verde bosque</td><td>200</td></tr>
+    </table>
+    <table class="grid">
+      <tr><th>Melodía</th><th>LED RGB</th><th>BPM</th></tr>
+      <tr><td>Bolero del Fuego</td><td><span class="swatch" style="background:#ff0000"></span>Rojo</td><td>120</td></tr>
+      <tr><td>Serenata del Agua</td><td><span class="swatch" style="background:#0000ff"></span>Azul</td><td>110</td></tr>
+      <tr><td>Nocturno de las Sombras</td><td><span class="swatch" style="background:#a000f0"></span>Violeta</td><td>120</td></tr>
+      <tr><td>Réquiem del Espíritu</td><td><span class="swatch" style="background:#ff9100"></span>Ámbar</td><td>110</td></tr>
+      <tr><td>Preludio de la Luz</td><td><span class="swatch" style="background:#ffc441"></span>Dorado</td><td>80</td></tr>
+      <tr><td>Canción de la Curación</td><td><span class="swatch" style="background:#b9dcff"></span>Blanco frío</td><td>100</td></tr>
+    </table>
+  </div>
+
+  <h3>Si algo falla</h3>
+  <table class="defs">
+    <tr><td>Sin puerto USB</td><td>Prueba un cable de datos y cierra el monitor serie. Busca el CH340 en el Administrador de dispositivos.</td></tr>
+    <tr><td>Mando invisible</td><td>Prueba en Edge con Netlify, abre el botón del mando y pulsa y suelta un botón con la pestaña activa. En el equipo de prueba, Chrome no reconoció ese mando.</td></tr>
+    <tr><td>Fallo al arrancar</td><td>Si el cableado de los LED afecta al arranque o a la carga, desconecta temporalmente las ramas de GPIO 0, 2, 12 y 15 y vuelve a probar.</td></tr>
+  </table>
+
+  <footer class="foot"><b>OCARINA OF THINGS</b><span>Firmware y repertorio</span><span class="n">3 / 3</span></footer>
+</section>
+
+</body>
+</html>
